@@ -82,12 +82,17 @@ class _DetailScreenState extends State<DetailScreen> {
   Future<void> openGoogleMaps() async {
     final place = widget.place;
 
+    // Coordonnées GPS si disponibles, sinon recherche par nom
+    final query = place.hasCoordinates
+        ? '${place.latitude},${place.longitude}'
+        : '${place.name}, ${place.region}, Tunisie';
+
     final uri = Uri.https(
       'www.google.com',
       '/maps/search/',
       {
         'api': '1',
-        'query': '${place.name}, ${place.region}, Tunisie',
+        'query': query,
       },
     );
 
@@ -307,7 +312,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     child: ElevatedButton.icon(
                       onPressed: openGoogleMaps,
                       icon: const Icon(Icons.map),
-                      label: const Text('Voir sur Google Maps'),
+                      label: const Text('Voir sur la carte'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.red[700],
                         foregroundColor: Colors.white,
