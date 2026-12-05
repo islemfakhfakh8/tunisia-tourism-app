@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/place.dart';
 import '../models/review.dart';
+import '../widgets/rating_stars.dart';
 import '../widgets/review_form.dart';
 
 class DetailScreen extends StatefulWidget {
@@ -393,6 +394,9 @@ class _DetailScreenState extends State<DetailScreen> {
                               ),
                             ),
 
+                            // Étoiles de la note moyenne
+                            RatingStars(rating: averageRating),
+
                             Text(
                               '${reviews.length} avis',
                               style: TextStyle(
@@ -522,17 +526,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
           const SizedBox(height: 10),
 
-          Row(
-            children: List.generate(5, (index) {
-              return Icon(
-                index < review.rating
-                    ? Icons.star
-                    : Icons.star_border,
-                color: Colors.orange,
-                size: 20,
-              );
-            }),
-          ),
+          RatingStars(rating: review.rating.toDouble()),
 
           const SizedBox(height: 10),
 
