@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import '../data/places_data.dart';
 import '../models/place.dart';
+import '../widgets/category_chip.dart';
+import '../widgets/place_card.dart';
 import 'detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -75,6 +77,33 @@ class _HomeScreenState extends State<HomeScreen> {
       case PlaceCategory.medina:
         return Icons.location_city;
     }
+  }
+
+  // Choisir une catégorie
+  void selectCategory(PlaceCategory? category) {
+    setState(() {
+      selectedCategory = category;
+    });
+  }
+
+  // Ajouter ou retirer un favori
+  void toggleFavorite(Place place) {
+    setState(() {
+      place.isFavorite = !place.isFavorite;
+    });
+  }
+
+  // Ouvrir les détails, puis actualiser l'accueil au retour
+  Future<void> openDetails(Place place) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetailScreen(place: place),
+      ),
+    );
+
+    if (!mounted) return;
+    setState(() {});
   }
 
   @override
@@ -215,12 +244,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        categoryChip(null, 'Tout', Icons.apps),
+                        CategoryChip(
+                          label: 'Tout',
+                          icon: Icons.apps,
+                          isSelected: selectedCategory == null,
+                          onSelected: () => selectCategory(null),
+                        ),
                         ...PlaceCategory.values.map(
-                          (category) => categoryChip(
-                            category,
-                            categoryName(category),
-                            categoryIcon(category),
+                          (category) => CategoryChip(
+                            label: categoryName(category),
+                            icon: categoryIcon(category),
+                            isSelected: selectedCategory == category,
+                            onSelected: () => selectCategory(category),
                           ),
                         ),
                       ],
@@ -300,51 +335,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     )
                   else
                     ...filteredPlaces.map(
-                      (place) => placeCard(place),
+                      (place) => PlaceCard(
+                        place: place,
+                        categoryLabel: categoryName(place.category),
+                        onTap: () => openDetails(place),
+                        onFavoritePressed: () => toggleFavorite(place),
+                      ),
                     ),
                 ],
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  // CATEGORY CHIP
-  Widget categoryChip(
-    PlaceCategory? category,
-    String title,
-    IconData icon,
-  ) {
-    final isSelected = selectedCategory == category;
-
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        selected: isSelected,
-        onSelected: (_) {
-          setState(() {
-            selectedCategory = category;
-          });
-        },
-        avatar: Icon(
-          icon,
-          size: 17,
-          color: isSelected ? Colors.white : primaryColor,
-        ),
-        label: Text(title),
-        selectedColor: primaryColor,
-        backgroundColor: Colors.white,
-        labelStyle: TextStyle(
-          color: isSelected ? Colors.white : Colors.black87,
-          fontWeight: FontWeight.w600,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: isSelected ? primaryColor : Colors.grey.shade200,
-          ),
         ),
       ),
     );
@@ -374,150 +375,6 @@ class _HomeScreenState extends State<HomeScreen> {
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
             color: isSelected ? primaryColor : Colors.grey.shade200,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // PLACE CARD
-  Widget placeCard(Place place) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 18),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailScreen(place: place),
-              ),
-            );
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                children: [
-                  Image.asset(
-                    place.imagePath,
-                    height: 190,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        height: 190,
-                        color: Colors.grey.shade200,
-                        child: const Center(
-                          child: Icon(
-                            Icons.image_not_supported,
-                            size: 45,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  // FAVORITE BUTTON
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: CircleAvatar(
-                      backgroundColor: Colors.white,
-                      child: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            place.isFavorite = !place.isFavorite;
-                          });
-                        },
-                        icon: Icon(
-                          place.isFavorite
-                              ? Icons.favorite
-                              : Icons.favorite_border,
-                          color: primaryColor,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // CATEGORY LABEL
-                  Positioned(
-                    bottom: 12,
-                    left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: primaryColor,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        categoryName(place.category),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              Padding(
-                padding: const EdgeInsets.all(15),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      place.name,
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.location_on,
-                          size: 17,
-                          color: primaryColor,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          place.region,
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          'Voir détails',
-                          style: TextStyle(
-                            color: primaryColor,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          size: 13,
-                          color: primaryColor,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),

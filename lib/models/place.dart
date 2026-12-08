@@ -16,6 +16,10 @@ class Place {
   final String bestSeason;
   final String suggestedDuration;
 
+  // Coordonnées GPS (optionnelles)
+  final double? latitude;
+  final double? longitude;
+
   bool isFavorite;
 
   Place({
@@ -27,6 +31,11 @@ class Place {
     required this.imagePath,
     required this.bestSeason,
     required this.suggestedDuration,
+    this.latitude,
+    this.longitude,
     this.isFavorite = false,
   });
+
+  // Vrai si les deux coordonnées sont disponibles
+  bool get hasCoordinates => latitude != null && longitude != null;
 }

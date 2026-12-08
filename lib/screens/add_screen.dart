@@ -60,12 +60,14 @@ class _AddScreenState extends State<AddScreen> {
       return;
     }
 
+    // Accepte la virgule ou le point décimal
     final latitude = double.tryParse(
-      latitudeController.text.trim(),
+      latitudeController.text.trim().replaceAll(',', '.'),
     );
 
+    // Accepte la virgule ou le point décimal
     final longitude = double.tryParse(
-      longitudeController.text.trim(),
+      longitudeController.text.trim().replaceAll(',', '.'),
     );
 
     if (latitude == null ||
@@ -94,6 +96,8 @@ class _AddScreenState extends State<AddScreen> {
       imagePath: imageController.text.trim(),
       bestSeason: seasonController.text.trim(),
       suggestedDuration: durationController.text.trim(),
+      latitude: latitude,
+      longitude: longitude,
     );
 
     // Ajout dans la liste principale
