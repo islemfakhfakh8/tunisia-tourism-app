@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/favorites_screen.dart';
 import 'screens/add_screen.dart';
+import 'screens/trips_screen.dart'; // NOUVEAU
 
 void main() {
   runApp(const MyApp());
@@ -72,6 +72,8 @@ class _MainNavigationState extends State<MainNavigation> {
       FavoritesScreen(
         key: ValueKey('favorites_$refreshKey'),
       ),
+
+      const TripsScreen(), // NOUVEAU (index 2)
     ];
 
     return Scaffold(
@@ -93,7 +95,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
         onTap: (index) {
 
-          if (index == 2) {
+          if (index == 3) { // MODIFIÉ (était 2)
             openAddScreen();
           } else {
             setState(() {
@@ -112,6 +114,11 @@ class _MainNavigationState extends State<MainNavigation> {
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite),
             label: 'Favoris',
+          ),
+
+          BottomNavigationBarItem( // NOUVEAU
+            icon: Icon(Icons.luggage),
+            label: 'Voyages',
           ),
 
           BottomNavigationBarItem(
